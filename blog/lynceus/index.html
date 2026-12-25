@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lynceus: finding out who is blocking a website, Akram Jemal</title>
+<meta name="description" content="Why some apps are blocked on a network, and how Lynceus works out where and by whom.">
+<meta name="date" content="2026-12-24">
+<meta name="keywords" content="networking, tools">
+<meta name="draft" content="false">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/style.css">
+<script>
+  try { if (localStorage.dark) document.documentElement.className = "dark" } catch {}
+  function dark() {
+    const on = document.documentElement.classList.toggle("dark")
+    try { localStorage.dark = on ? "1" : "" } catch {}
+  }
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav>
+  <a href="/">Home</a>
+  <a href="/writing/">Writing</a>
+  <a href="/certificates/">Certificates</a>
+  <button onclick="dark()">Dark / light</button>
+</nav>
+
+<main id="main" tabindex="-1">
+<h1>Lynceus: finding out who is blocking a website</h1>
+<p class="date">Akram Jemal, <time datetime="2026-12-24">December 24, 2026</time></p>
+
+<p><img src="logo.webp" width="120" height="120" alt="Lynceus logo: a bearded guard in a helmet, looking out through a hole in a stone wall"></p>
+<p>On some networks I've used, Snapchat and TikTok don't work. They just fail to load, and nothing tells you why.</p>
+<p>That got me curious. Something was stopping the connection, but what? And at which step? I wanted one tool that would follow a connection from start to finish and tell me who broke it. So I built it.</p>
+<p>It's called Lynceus, it runs in the terminal, and the code is at <a href="https://github.com/akram-jemal/lynceus" target="_blank" rel="noopener">github.com/akram-jemal/lynceus</a>. The name comes from a Greek hero who could see through walls.</p>
+<pre tabindex="0">lynceus snapchat.com</pre>
+
+<h2 id="where-a-connection-can-break"><a href="#where-a-connection-can-break">Where a connection can break</a></h2>
+<p>Opening a site takes several steps, and each one has to work before the next can start. A filter can sit at any of them.</p>
+<table>
+  <tr><th scope="col">Step</th><th scope="col">What a block looks like there</th></tr>
+  <tr><td>DNS, finding the site's address</td><td>The network says the site doesn't exist, or gives a fake address.</td></tr>
+  <tr><td>TCP, connecting to that address</td><td>Your request is silently dropped, or refused.</td></tr>
+  <tr><td>TLS, agreeing on encryption</td><td>The connection is cut the moment you name the site.</td></tr>
+  <tr><td>HTTP, asking for the page</td><td>A block page comes back in place of the site.</td></tr>
+</table>
+<figure><img src="demo.svg" width="836" height="588" alt="Lynceus in a terminal, showing that the network's DNS is blocking reddit.com"><figcaption>Recorded from the app. The block on reddit.com was simulated.</figcaption></figure>
+
+<h2 id="catching-a-lying-dns"><a href="#catching-a-lying-dns">Catching a lying DNS</a></h2>
+<p>Lynceus asks your network's DNS for the address. At the same time it asks Cloudflare, Google and Quad9 over HTTPS, so your network can't easily read or change the answers.</p>
+<p>If your DNS says "no such site" and the others find it, that's suspicious, but not yet proof. So Lynceus takes the outside address and tries it. If the real site answers with a valid certificate, the site is fine and your DNS is the problem.</p>
+<p>A fake address can give a filter away too. Cisco Umbrella sends blocked names to a small, published range of addresses, <code>146.112.61.104</code> to <code>146.112.61.110</code>. If your DNS sends you there, you know exactly who did it.</p>
+
+<h2 id="the-example-com-trick"><a href="#the-example-com-trick">The example.com trick</a></h2>
+<p>Some blocks hide well. Even on an encrypted connection, your browser usually says the site's name out loud at the very start. The field is called SNI, and a firewall can read it and cut the connection.</p>
+<p>From your side, that looks the same as a broken server. So how do you tell them apart?</p>
+<p>Lynceus connects to the same server again, but asks for <code>example.com</code>. If the server answers now, it was never broken. The only thing that changed was the name, so something in between is reading names and cutting the ones it doesn't like.</p>
+<p>It also tries the first handshake twice. One dropped connection proves nothing. A filter does it every time.</p>
+
+<h2 id="knocking-on-the-side-door"><a href="#knocking-on-the-side-door">Knocking on the side door</a></h2>
+<p>Secure sites use port 443. When that port fails, Lynceus tries port 80, the old unencrypted one, at the same address. There are two reasons. Firewalls often show their block page there. And if port 80 answers while 443 is dead, that points to a firewall and not a server that is down.</p>
+
+<h2 id="spotting-someone-in-the-middle"><a href="#spotting-someone-in-the-middle">Spotting someone in the middle</a></h2>
+<p>Some networks open your encrypted traffic, read it, and seal it again with their own certificate. If IT installed that certificate on your computer, the browser shows no warning.</p>
+<p>Lynceus checks each certificate against Mozilla's list of public authorities as well as your computer's own list. If your computer trusts it but the public list doesn't, someone local may be reading along. Often the certificate even has the product's name in it, such as Fortinet or Zscaler.</p>
+
+<h2 id="not-crying-wolf"><a href="#not-crying-wolf">Not crying wolf</a></h2>
+<p>Blaming the wrong thing is worse than saying nothing, so a lot of the work went into avoiding false alarms.</p>
+<ul>
+  <li>It checks your own computer first. A wrong clock, a Wi-Fi sign-in page or a line in your hosts file can all look like a block.</li>
+  <li>A news article about blocked websites isn't a block page. The wording alone doesn't count. The title or a known filter has to back it up.</li>
+  <li>Every answer is marked proven, likely or not certain.</li>
+</ul>
+
+<h2 id="what-it-cant-do"><a href="#what-it-cant-do">What it can't do</a></h2>
+<p>It explains blocks. It doesn't get around them. From one network, it can't always tell a blocked site from one that is down, so it suggests trying a second network. And it tests websites, so an app that uses other servers could still behave differently.</p>
+
+<p class="more">Next: <a href="/blog/flighttrace/">FlightTrace: proving what a drone photographed</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlightTrace: proving what a drone photographed, Akram Jemal</title>
+<meta name="description" content="We hid evidence on a drone in five ways, then tried to recover all of it.">
+<meta name="date" content="2026-12-18">
+<meta name="keywords" content="forensics, research">
+<meta name="draft" content="false">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/style.css">
+<script>
+  try { if (localStorage.dark) document.documentElement.className = "dark" } catch {}
+  function dark() {
+    const on = document.documentElement.classList.toggle("dark")
+    try { localStorage.dark = on ? "1" : "" } catch {}
+  }
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav>
+  <a href="/">Home</a>
+  <a href="/writing/">Writing</a>
+  <a href="/certificates/">Certificates</a>
+  <button onclick="dark()">Dark / light</button>
+</nav>
+
+<main id="main" tabindex="-1">
+<h1>FlightTrace: proving what a drone photographed</h1>
+<p class="date">Akram Jemal, <time datetime="2026-12-18">December 18, 2026</time></p>
+
+<p>Someone flies a drone over a desk and photographs a password. Before handing the drone back, they hide the photos. Can you still prove what they did?</p>
+<p>Five of us staged exactly that with a DJI Mavic Air 2 and a made-up login. I did the technical work. The tool that came out of it is at <a href="https://github.com/akram-jemal/flighttrace" target="_blank" rel="noopener">github.com/akram-jemal/flighttrace</a>.</p>
+
+<h2 id="dont-touch-the-evidence"><a href="#dont-touch-the-evidence">Don't touch the evidence</a></h2>
+<p>We flew three times indoors, then tampered with five of the photos and wrote down each change. After that, we copied the whole memory card through a write blocker, a device that lets you read a card but never change it.</p>
+<p>Then we compared the SHA-256 hash of the card with the hash of the copy. A hash is like a fingerprint for data. If one bit changes, the fingerprint is different. Ours matched, and all the work happened on copies.</p>
+
+<h2 id="five-photos-five-tricks"><a href="#five-photos-five-tricks">Five photos, five tricks</a></h2>
+<table>
+  <tr><th scope="col">How we hid it</th><th scope="col">How we got it back</th></tr>
+  <tr><td>Deleted the photo.</td><td>It was still on the card. We recovered all of it.</td></tr>
+  <tr><td>Wiped its first four bytes, so it wouldn't open.</td><td>We put the four bytes back, and it opened.</td></tr>
+  <tr><td>Renamed it to look like a PDF.</td><td>The contents still said JPEG, and named the drone's camera.</td></tr>
+  <tr><td>Added a hidden login after the end of the photo.</td><td>We found 35 extra bytes that no photo viewer shows.</td></tr>
+  <tr><td>Locked it in an archive with a password.</td><td>We found the password in the raw data. The deleted original was still on the card too.</td></tr>
+</table>
+
+<h2 id="deleting-doesnt-delete"><a href="#deleting-doesnt-delete">Deleting doesn't delete</a></h2>
+<p>When you delete a photo from a memory card, the photo stays. The card's file system replaces the first letter of its name and marks the space as free. <code>DJI_0069.JPG</code> showed up as <code>_JI_0069.JPG</code>.</p>
+<p>We recovered it in two separate ways: by following that leftover entry, and by searching the raw card for anything that starts and ends like a JPEG. Both gave the same 5,207,626 bytes with the same hash. When two methods agree down to the last byte, you can trust the result.</p>
+
+<h2 id="four-bytes"><a href="#four-bytes">Four bytes</a></h2>
+<p>Every JPEG starts with <code>FF D8</code>. In these photos the next two bytes were always <code>FF E1</code>. We had zeroed all four, and that was enough to stop the photo from opening. This is the start of the file before and after the repair:</p>
+<pre tabindex="0">damaged   00 00 00 00 82 B8 45 78 69 66   ......Exif
+repaired  FF D8 FF E1 82 B8 45 78 69 66   ......Exif</pre>
+<p>The word <code>Exif</code> had survived right after the damage, which told us this was still a photo. Once repaired, it opened at full size, and you could read the username and password on the desk.</p>
+
+<h2 id="reading-past-the-end"><a href="#reading-past-the-end">Reading past the end</a></h2>
+<p>A JPEG ends with <code>FF D9</code>. Viewers stop there, so anything after it is invisible. One of our photos looked perfectly normal, but its next byte was <code>55</code>, the letter U. It was the start of <code>USERNAME:</code>.</p>
+
+<h2 id="a-file-that-wasnt-there"><a href="#a-file-that-wasnt-there">A file that wasn't there</a></h2>
+<p>One deleted entry looked recoverable. The card listed it at 4,467,478 bytes, and it started with the right bytes. But only the first 32,768 were left, which isn't enough to open. If we had trusted the list, we would have reported a recovery that never happened.</p>
+
+<h2 id="asking-the-phone"><a href="#asking-the-phone">Asking the phone</a></h2>
+<p>The drone's app keeps its own record of every flight on the phone, about ten times a second. The files end in <code>.txt</code>, but there is no text inside. They're encrypted. Decoding them took a small Rust program, an open-source parser and a key from DJI. We got 10,538 rows, each with 221 columns.</p>
+<p>The data has traps in it:</p>
+<ul>
+  <li>The flight timer didn't restart between flights. The third one began at 915.6 seconds, as if the drone had already been in the air for 15 minutes.</li>
+  <li>The flight mode had GPS in its name, but the drone saw zero satellites the whole time. We were indoors.</li>
+  <li>The phone and the card disagreed about the time by two to three seconds.</li>
+</ul>
+<p>FlightTrace lines the two up. For all 13 photos taken during the flights, it found one press of the camera button within about three seconds of the time on the file.</p>
+
+<h2 id="one-signal-is-not-proof"><a href="#one-signal-is-not-proof">One signal is not proof</a></h2>
+<p>The log also marks the moment the camera takes a photo. For four photos, that mark was missing. It would be easy to call those four the tampered ones.</p>
+<p>That would have been wrong. Two of the four had never been touched, and three photos we did change had the mark. It makes sense once you think about it: we tampered after landing, and by then the phone had already written its log. The real proof came from the files themselves.</p>
+
+<h2 id="limits"><a href="#limits">Limits</a></h2>
+<p>This was one drone, one phone and one card, on one day. I would want to repeat it with different equipment before using the timing rule on a real case.</p>
+
+<p class="more">Next: <a href="/blog/xr/">My first paper: what AI gets wrong about virtual worlds</a></p>
+</main>
+</body>
+</html>

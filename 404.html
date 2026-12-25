@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found, Akram Jemal</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/style.css">
+<script>
+  try { if (localStorage.dark) document.documentElement.className = "dark" } catch {}
+  function dark() {
+    const on = document.documentElement.classList.toggle("dark")
+    try { localStorage.dark = on ? "1" : "" } catch {}
+  }
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav>
+  <a href="/">Home</a>
+  <a href="/writing/">Writing</a>
+  <a href="/certificates/">Certificates</a>
+  <button onclick="dark()">Dark / light</button>
+</nav>
+
+<main id="main" tabindex="-1" class="center">
+<picture>
+  <source srcset="/assets/sorry-still.webp" media="(prefers-reduced-motion: reduce)">
+  <img src="/assets/sorry.webp" width="360" height="366" alt="A man looking into the camera with tears running down his face">
+</picture>
+<h1>Oh no. We are so, so sorry.</h1>
+<p>This page is gone. We looked everywhere, even under the couch.</p>
+<p>Go back <a href="/">home</a>, or read <a href="/writing/">my writing</a>.</p>
+</main>
+</body>
+</html>
