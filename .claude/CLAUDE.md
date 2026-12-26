@@ -11,7 +11,8 @@ The rules are split into small files, one job each. Read all of them before chan
 | `.claude/rules/design.md` | Prompt, the design language: colors, font, sizes, menu, heading mark, icons |
 | `.claude/rules/pages.md` | The files, the frame every page shares, what goes on each page, accessibility |
 | `.claude/rules/writing.md` | How the words should sound |
-| `.claude/skills/new-post/SKILL.md` | Adding or editing a post, step by step |
+| `.claude/skills/new-post/SKILL.md` | Adding or editing a blog post from his note, step by step |
+| `.claude/skills/new-writeup/SKILL.md` | Adding a lab write-up (Hack The Box, TryHackMe) from his note. It has different properties from a post |
 | `CLAUDE.local.md` | His private notes. In the site's top folder, only on his own computers, never in Git |
 
 If `CLAUDE.local.md` is missing, you are on a computer without his private notes. Ask him what must stay private before you publish anything new.

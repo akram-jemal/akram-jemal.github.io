@@ -60,7 +60,7 @@ No footer and no location.
 <p><img src="/assets/certificates/name.webp" width="W" height="H" alt="Name certificate, Issuer"></p>
 ```
 
-**Write-ups**, a possible future menu tab for Hack The Box write-ups. Add it only when he asks, once there are about three. Hack The Box has rules on publishing solutions to active machines, so check them first.
+**Write-ups**, a possible future menu tab for Hack The Box write-ups. Add it only when he asks, once there are about three. Hack The Box has rules on publishing solutions to active machines, so check them first. How to turn one of his write-up notes into a page is in `.claude/skills/new-writeup/SKILL.md`.
 
 ## Accessibility
 

@@ -9,6 +9,16 @@ Follow `.claude/rules/writing.md` for the words, `.claude/rules/pages.md` for th
 
 ## 1. Read the note's properties
 
+His blog post template in Obsidian. Lab write-ups have a different template and their own skill, `.claude/skills/new-writeup/SKILL.md`.
+
+```yaml
+title:
+date:
+description:
+tags:
+draft: true
+```
+
 | Property | Where it goes |
 |---|---|
 | `title` | `<title>`, `<h1>`, the Writing list, and the "Next" link of the post just older, if there is one |
