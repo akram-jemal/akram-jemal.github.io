@@ -63,6 +63,15 @@ No footer and no location.
 
 **Write-ups**, a possible future menu tab for Hack The Box write-ups. Add it only when he asks, once there are about three. Hack The Box has rules on publishing solutions to active machines, so check them first. How to turn one of his write-up notes into a page is in `.claude/skills/new-writeup/SKILL.md`.
 
+## The CV
+
+`assets/cv.pdf` is the public CV. He supplies it: he hands over a new file or points to one in his folders. Put it in place under the same name. Do not write or rebuild the CV yourself. Before committing, check it has nothing from "Never public" or `CLAUDE.local.md`, and tell him if it does.
+
+## Terminals and pictures in posts
+
+- Show commands and their output as real text in a code box (`<pre tabindex="0">`). It stays sharp, works in light and dark, can be copied and adds no file.
+- If something cannot be shown well as text, such as a web page, a tool's window or a diagram, do not decide alone. Ask him whether he wants a screenshot and which one.
+
 ## Accessibility
 
 - Every image has `width`, `height` and an `alt` that says what it shows.

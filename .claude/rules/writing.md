@@ -14,7 +14,7 @@ Applies to every word on the site.
 ## Truth
 
 - Use only what Akram gave you: his notes, his repos, his papers. If a fact, feeling or number is missing, ask him. Never invent one, even a small phrase like "my favorite part".
-- Credit teamwork. FlightTrace was a team project and the paper has co-authors.
+- Credit teamwork. FlightTrace was a team project and the paper has co-authors. Whether teammates are named is his call, piece by piece. He has no standing rule. Ask him for each new post or paper, and until he answers say "we" or "five of us" and name nobody outside a paper's reference.
 - Say when something was simulated, and keep a section on limits.
 
 ## Existing posts to match

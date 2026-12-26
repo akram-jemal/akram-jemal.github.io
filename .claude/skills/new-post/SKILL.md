@@ -131,6 +131,10 @@ Building blocks:
 2. Reading time is the words in the post divided by 230, rounded, at least 1.
 3. "Next" points to the next newer post, the one above it on the Writing page. The newest post has none, so leave that line out of a new newest post. Then add a "Next" line to the post that was newest until now, pointing to the new one. A post dated between two others gets a "Next" to the newer one, and the older one's "Next" changes to point to it.
 
+## Changing a post that is already online
+
+He has no fixed rule for this. Before you change a published post, tell him what you want to change and ask whether it should get a visible "Updated" note or be changed quietly. He decides change by change.
+
 ## 5. Check and commit
 
 Do the "Before committing" list in `.claude/CLAUDE.md`, then commit locally with a short plain message. Do not push. Tell him what to look at.

@@ -23,6 +23,15 @@ If `CLAUDE.local.md` is missing, you are on a computer without his private notes
 - Do not change the design, the menu or the bio unless he asks.
 - Ask one question at a time.
 
+## How to hand work over
+
+- Save first, then show. Build the change, do the "Before committing" list, commit locally, then tell him what changed and what to look at. Do not wait for his okay before the local commit.
+- If he wants something different, fix it in a new commit.
+
+## When the rules say nothing
+
+He keeps the fixed rules few on purpose, because he uses different AI tools. If something is not covered here, ask him. Do not invent a rule, and do not add one to these files unless he decides it. Several things are his call each time: naming teammates, notes on changed posts, and when to use a screenshot.
+
 ## Never public
 
 This repo is public, with the whole history of `main`. Never put these on the site or in a commit:
