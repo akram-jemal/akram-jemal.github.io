@@ -31,14 +31,22 @@
 <h1>FlightTrace: proving what a drone photographed</h1>
 <p class="date">Akram Jemal, <time datetime="2026-12-18">December 18, 2026</time></p>
 
-<p>Someone flies a drone over a desk and photographs a password. Before handing the drone back, they hide the photos. Can you still prove what they did?</p>
-<p>Five of us staged exactly that with a DJI Mavic Air 2 and a made-up login. I did the technical work. The tool that came out of it is at <a href="https://github.com/akram-jemal/flighttrace" target="_blank" rel="noopener">github.com/akram-jemal/flighttrace</a>.</p>
+<p>A drone can photograph a desk in seconds. If a password is written on a sheet of paper next to the keyboard, the camera gets that too.</p>
+<p>Now suppose the person flying it is caught. Before handing the drone over, they delete the photos or hide them, and they say the drone was only ever flown outdoors. The investigator is left with a drone, a memory card and a phone. Is that enough to show what the camera saw, and what was done to the photos afterward?</p>
+<p>Five of us set out to answer that with a real drone, a DJI Mavic Air 2, by staging the whole incident ourselves. I did the technical work. The tool that came out of it is called FlightTrace, and the code is at <a href="https://github.com/akram-jemal/flighttrace" target="_blank" rel="noopener">github.com/akram-jemal/flighttrace</a>.</p>
+
+<h2 id="the-setup"><a href="#the-setup">The setup</a></h2>
+<p>We ran it in a university digital forensics lab. In our story, an insider uses a drone to look at a restricted workstation, then tries to hide the photos before giving up the aircraft. We put a sheet of paper with a made-up username and password near the keyboard. One of us played the lab administrator and walked in front of the lab while the drone followed him.</p>
+<p>The equipment was one Mavic Air 2, its standard controller, a Samsung Galaxy M22 phone running the DJI Fly app, and one microSD card. We flew three times, indoors, on December 17, 2026.</p>
+<p>Because we staged it, we knew the right answers. We wrote down every change we made to the photos, so each conclusion could be checked against what had really happened.</p>
+<p>The evidence sits in three places: the memory card, the phone connected to the controller, and the drone itself. This post is mostly about the first two.</p>
 
 <h2 id="dont-touch-the-evidence"><a href="#dont-touch-the-evidence">Don't touch the evidence</a></h2>
-<p>We flew three times indoors, then tampered with five of the photos and wrote down each change. After that, we copied the whole memory card through a write blocker, a device that lets you read a card but never change it.</p>
-<p>Then we compared the SHA-256 hash of the card with the hash of the copy. A hash is like a fingerprint for data. If one bit changes, the fingerprint is different. Ours matched, and all the work happened on copies.</p>
+<p>After the flights we tampered with five of the photos, each in a different way. Then we copied the whole memory card through a write blocker, a device that lets you read a card but never change it.</p>
+<p>Next we compared the <code>SHA-256</code> hash of the card with the hash of the copy. A hash is like a fingerprint for data: change one bit and the fingerprint changes. Ours matched, and all the work after that happened on copies.</p>
 
 <h2 id="five-photos-five-tricks"><a href="#five-photos-five-tricks">Five photos, five tricks</a></h2>
+<p>This is what we did to each photo, and how we got it back. The sections below go through them one at a time.</p>
 <table>
   <tr><th scope="col">How we hid it</th><th scope="col">How we got it back</th></tr>
   <tr><td>Deleted the photo.</td><td>It was still on the card. We recovered all of it.</td></tr>
@@ -50,13 +58,14 @@
 
 <h2 id="deleting-doesnt-delete"><a href="#deleting-doesnt-delete">Deleting doesn't delete</a></h2>
 <p>When you delete a photo from a memory card, the photo stays. The card's file system replaces the first letter of its name and marks the space as free. <code>DJI_0069.JPG</code> showed up as <code>_JI_0069.JPG</code>.</p>
-<p>We recovered it in two separate ways: by following that leftover entry, and by searching the raw card for anything that starts and ends like a JPEG. Both gave the same 5,207,626 bytes with the same hash. When two methods agree down to the last byte, you can trust the result.</p>
+<p>The photo folder on our card listed 27 entries, and 11 of them were marked deleted. Only four of those 11 were photo entries, and they covered just three photos. The rest were backups, a video and an archive.</p>
+<p>We recovered <code>0069</code> in two separate ways: by following that leftover entry, and by searching the raw card for anything that starts and ends like a JPEG. Both gave the same 5,207,626 bytes with the same hash, so we counted it as a full recovery.</p>
 
 <h2 id="four-bytes"><a href="#four-bytes">Four bytes</a></h2>
-<p>Every JPEG starts with <code>FF D8</code>. In these photos the next two bytes were always <code>FF E1</code>. We had zeroed all four, and that was enough to stop the photo from opening. This is the start of the file before and after the repair:</p>
-<pre tabindex="0">damaged   00 00 00 00 82 B8 45 78 69 66   ......Exif
-repaired  FF D8 FF E1 82 B8 45 78 69 66   ......Exif</pre>
-<p>The word <code>Exif</code> had survived right after the damage, which told us this was still a photo. Once repaired, it opened at full size, and you could read the username and password on the desk.</p>
+<p>Every JPEG starts with <code>FF D8</code>. In these photos the next two bytes were always <code>FF E1</code>. Those opening bytes are called the header. We had zeroed all four, and that was enough to stop the photo from opening. This is the start of the file before and after the repair:</p>
+<pre tabindex="0">damaged   <code>00 00 00 00</code> 82 B8 45 78 69 66   ......Exif
+repaired  <code>FF D8 FF E1</code> 82 B8 45 78 69 66   ......Exif</pre>
+<p>The word <code>Exif</code> had survived right after the damage, which told us this was still a photo. We repaired a copy and left the original alone, because its zeroed header is the evidence of the edit. The repaired copy opened at full size, and you could read the username and password on the desk.</p>
 
 <h2 id="reading-past-the-end"><a href="#reading-past-the-end">Reading past the end</a></h2>
 <p>A JPEG ends with <code>FF D9</code>. Viewers stop there, so anything after it is invisible. One of our photos looked perfectly normal, but its next byte was <code>55</code>, the letter U. It was the start of <code>USERNAME:</code>.</p>
@@ -65,10 +74,10 @@ repaired  FF D8 FF E1 82 B8 45 78 69 66   ......Exif</pre>
 <p>One deleted entry looked recoverable. The card listed it at 4,467,478 bytes, and it started with the right bytes. But only the first 32,768 were left, which isn't enough to open. If we had trusted the list, we would have reported a recovery that never happened.</p>
 
 <h2 id="asking-the-phone"><a href="#asking-the-phone">Asking the phone</a></h2>
-<p>The drone's app keeps its own record of every flight on the phone, about ten times a second. The files end in <code>.txt</code>, but there is no text inside. They're encrypted. Decoding them took a small Rust program, an open-source parser and a key from DJI. We got 10,538 rows, each with 221 columns.</p>
+<p>The files so far tell you what was changed. To find out when each photo was taken, we went to the phone. The drone's app keeps its own record of every flight there, about ten times a second. The files end in <code>.txt</code>, but what's inside is encrypted binary data. Decoding them took a small Rust program, an open-source parser and a key from DJI. We got 10,538 rows, each with 221 columns.</p>
 <p>The data has traps in it:</p>
 <ul>
-  <li>The flight timer didn't restart between flights. The third one began at 915.6 seconds, as if the drone had already been in the air for 15 minutes.</li>
+  <li>The flight timer didn't restart between flights. The third one began at 915.6 seconds, as if the drone had already been in the air for more than 15 minutes.</li>
   <li>The flight mode had GPS in its name, but the drone saw zero satellites the whole time. We were indoors.</li>
   <li>The phone and the card disagreed about the time by two to three seconds.</li>
 </ul>
@@ -76,12 +85,13 @@ repaired  FF D8 FF E1 82 B8 45 78 69 66   ......Exif</pre>
 
 <h2 id="one-signal-is-not-proof"><a href="#one-signal-is-not-proof">One signal is not proof</a></h2>
 <p>The log also marks the moment the camera takes a photo. For four photos, that mark was missing. It would be easy to call those four the tampered ones.</p>
-<p>That would have been wrong. Two of the four had never been touched, and three photos we did change had the mark. It makes sense once you think about it: we tampered after landing, and by then the phone had already written its log. The real proof came from the files themselves.</p>
+<p>That would have been wrong. Two of the four had never been touched, and three photos we did change had the mark. The reason is the order of events. We tampered after landing, and by then the phone had already written its log. What showed the tampering was the files themselves.</p>
 
 <h2 id="limits"><a href="#limits">Limits</a></h2>
-<p>This was one drone, one phone and one card, on one day. I would want to repeat it with different equipment before using the timing rule on a real case.</p>
+<p>The photos show that the login was visible to the camera. They don't show anyone using it.</p>
+<p>This was also one drone, one phone and one card, on one day. I would want to repeat it with different equipment before using the timing rule on a real case.</p>
 
-<p class="more">Next: <a href="/blog/xr/">My first paper: what AI gets wrong about virtual worlds</a></p>
+<p class="more">Next: <a href="/blog/lynceus/">Lynceus: finding out who is blocking a website</a></p>
 </main>
 </body>
 </html>
