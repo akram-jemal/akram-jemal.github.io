@@ -1,0 +1,70 @@
+# Pages and files
+
+How the site is laid out and how every page is built. The look is in `design.md`.
+
+## Files
+
+```
+index.html          Home
+writing/index.html  List of posts
+certificates/index.html  Certificates
+404.html            Page not found
+assets/style.css    All styling, for every page
+assets/akram.webp   Headshot, a cut-out with a see-through background
+assets/fonts/       JetBrains Mono regular and bold (.woff2) and its license, OFL.txt
+assets/sorry.webp   Moving picture on the 404 page; sorry-still.webp is the still version
+assets/card.png     Share card picture, 1200 by 630, shown when a link to the site is shared
+assets/cv.pdf       Public CV, without his phone number or email address
+assets/certificates/  One .webp per certificate
+preview.command     Only on his Mac, not in Git. Double-click it to see the site locally
+push.command        Only on his Mac, not in Git. Double-click it to send main to GitHub
+.claude/            These rules. Public, in Git
+CLAUDE.local.md     His private notes. Only on his own computers, never in Git
+writing/<name>/     One folder per post: index.html and its own pictures
+```
+
+No Markdown, Jekyll, framework, build step or conversion script. Add as few files as possible.
+
+## Every page
+
+Copy the frame from an existing page. It has, in order:
+
+1. `lang="en"`, charset, viewport, `<title>`, a description (not on the 404 page), `<link rel="icon" href="data:,">` (no favicon, on purpose) and the stylesheet.
+2. The share card lines, right after the description (not on the 404 page): the `og:` and `twitter:` meta tags. They give the page a preview card when its link is shared on X, LinkedIn, WhatsApp or Discord. Copy them from an existing page and change `og:title`, `og:description` and `og:url` (the full address, starting with `https://akram-jemal.github.io`). `og:type` is `article` for a post and `website` for the rest. Every page uses the same picture, `/assets/card.png`.
+3. The short dark mode script. The site opens light; dark only when the visitor presses the button.
+4. `<a class="skip" href="#main">Skip to content</a>`
+5. The menu: Home, Writing, Certificates, then the light and dark button (copy it whole from an existing page; it holds the moon and sun icons). The current page gets `aria-current=page`. Posts mark none.
+6. `<main id="main" tabindex="-1">` around all the content, with one `<h1>`, then `<h2>`. Never skip a level.
+
+The menu and script are repeated in every file, so a change to either must be made in all of them.
+
+Addresses never show `.html`. Every page is an `index.html` inside its own folder, and links start with `/` and end with `/`: `/`, `/writing/`, `/certificates/`, `/writing/<name>/`. Shared files are `/assets/...`. A post's own pictures use just the file name.
+
+Because of this, double-clicking an HTML file shows it without styling. Use `preview.command`, which serves the site at `http://localhost:8000/` and also shows the 404 page.
+
+Links to other sites and to the CV open in a new tab: `target="_blank" rel="noopener"`. Links within the site stay in the same tab.
+
+No footer and no location.
+
+## Each page
+
+**Home**, in this order: name, headshot, two bio paragraphs, links in `<p class="links">` (GitHub, LinkedIn and X as logos only; CV as a logo and the word), What I do, Research interests, Publications, Education. Education is one line, "BS in Information Technology, Zayed University, 2027". He chose that wording: no "expected".
+
+**Writing**: grouped by year. Each year is an `<h2>` (newest year first) with its own `<ul class="posts">` under it. One line per post, newest first: month and day (`<time datetime="YYYY-MM-DD">MM-DD</time>`), title, reading time. A post in a new year gets a new `<h2>` and list above the others.
+
+**Certificates**: main ones only, newest first. Each has an `<h2>` name, a grey line with issuer, month and a verify link, then the large image, which is not a link:
+
+```html
+<h2>Name</h2>
+<p class="date">Issuer, Month YYYY. <a href="LINK" target="_blank" rel="noopener">Verify on SITE</a></p>
+<p><img src="/assets/certificates/name.webp" width="W" height="H" alt="Name certificate, Issuer"></p>
+```
+
+**Write-ups**, a possible future menu tab for Hack The Box write-ups. Add it only when he asks, once there are about three. Hack The Box has rules on publishing solutions to active machines, so check them first.
+
+## Accessibility
+
+- Every image has `width`, `height` and an `alt` that says what it shows.
+- Table headings are `<th scope="col">`. Code boxes are `<pre tabindex="0">`.
+- Keep the focus outline. Text contrast is at least 4.5 to 1 in light and dark.
+- Nothing scrolls sideways on a 390px phone, except inside a code box.
