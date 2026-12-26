@@ -19,6 +19,7 @@ assets/certificates/  One .webp per certificate
 preview.command     Only on his Mac, not in Git. Double-click it to see the site locally
 push.command        Only on his Mac, not in Git. Double-click it to send main to GitHub
 .claude/            These rules. Public, in Git
+AGENTS.md           A short pointer to `.claude/` for AI tools that are not Claude. Keep it a pointer; never copy rules into it
 CLAUDE.local.md     His private notes. Only on his own computers, never in Git
 writing/<name>/     One folder per post: index.html and its own pictures
 ```
