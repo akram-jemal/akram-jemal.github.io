@@ -1,6 +1,6 @@
 # Akram Jemal's website
 
-Personal site of Akram Jemal, security researcher. Plain HTML and one CSS file, on GitHub Pages at `akram-jemal.github.io`. It should last for years with almost no upkeep.
+Personal site of Akram Jemal, security researcher. Plain HTML and one CSS file, kept in sync by one small script, on GitHub Pages at `akram-jemal.github.io`. It should last for years with almost no upkeep.
 
 ## Read these first
 
@@ -43,7 +43,7 @@ This repo is public, with the whole history of `main`. Never put these on the si
 
 ## Before committing
 
-1. Every local link and image exists.
+1. `python3 build.py` was run after the last change and says "All good". It fills in the menu and post lists, and checks every local link and image.
 2. Looked at the changed page on a wide screen and at 390px, in light and dark.
 3. Nothing from "Never public" or `CLAUDE.local.md` is in it.
 4. `git status` does not show `CLAUDE.local.md` or `Claude outputs/`.

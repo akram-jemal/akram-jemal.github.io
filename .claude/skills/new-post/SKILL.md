@@ -21,8 +21,8 @@ draft: true
 
 | Property | Where it goes |
 |---|---|
-| `title` | `<title>`, `<h1>`, the Writing list, and the "Next" link of the post just older, if there is one |
-| `date` | `YYYY-MM-DD` in the date meta tag, the `<time>` and the Writing list |
+| `title` | `<title>`, `<h1>` and `og:title`. The script copies it to the lists and links |
+| `date` | `YYYY-MM-DD` in the date meta tag and the `<time>` under the title. The script sorts the posts by it |
 | `description` | description meta tag and `og:description`, one sentence |
 | `tags` | keywords meta tag, not shown on the page |
 | `draft` | If `true`, stop and ask. Only `false` goes on the site. |
@@ -57,24 +57,7 @@ Create `writing/<short-name>/index.html` and put its pictures in the same folder
 <meta name="date" content="YYYY-MM-DD">
 <meta name="keywords" content="tag, tag">
 <meta name="draft" content="false">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="/assets/style.css">
-<script>
-  try { if (localStorage.dark) document.documentElement.className = "dark" } catch {}
-  function dark() {
-    const on = document.documentElement.classList.toggle("dark")
-    try { localStorage.dark = on ? "1" : "" } catch {}
-  }
-</script>
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<nav>
-  <a href="/">Home</a>
-  <a href="/writing/">Writing</a>
-  <a href="/certificates/">Certificates</a>
-  <button onclick="dark()" aria-label="Switch between light and dark" title="Light / dark"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
-</nav>
+<!-- frame -->
 
 <main id="main" tabindex="-1">
 <h1>TITLE</h1>
@@ -84,14 +67,12 @@ Create `writing/<short-name>/index.html` and put its pictures in the same folder
 
 <h2 id="section-name"><a href="#section-name">Section name</a></h2>
 <p>TEXT</p>
-
-<p class="more">Next: <a href="/writing/NEWER-POST/">NEWER POST TITLE</a></p>
 </main>
 </body>
 </html>
 ```
 
-If the live posts have changed since this was written, copy the newest post's frame instead and update this one.
+Leave the `<!-- frame -->` line as it is. The script in step 4 puts the shared part of the page there: the stylesheet, the dark mode script and the menu.
 
 ## 3. Outline
 
@@ -122,14 +103,15 @@ Building blocks:
 
 ## 4. Connect it
 
-1. Add a line to `writing/index.html`, at the top of the list under its year's `<h2>`. If the year has no heading yet, add `<h2>YYYY</h2>` and a new `<ul class="posts">` above the other years:
+Run the script from the site's top folder:
 
-```html
-  <li><time datetime="YYYY-MM-DD">MM-DD</time> <span><a href="/writing/NAME/">TITLE</a> <small>N min</small></span></li>
+```
+python3 build.py
 ```
 
-2. Reading time is the words in the post divided by 230, rounded, at least 1.
-3. "Next" points to the next newer post, the one above it on the Writing page. The newest post has none, so leave that line out of a new newest post. Then add a "Next" line to the post that was newest until now, pointing to the new one. A post dated between two others gets a "Next" to the newer one, and the older one's "Next" changes to point to it.
+It replaces the `<!-- frame -->` line with the menu, adds the post to the Writing list with its reading time, updates the newest posts on the home page, and sets the "Next" and "Previous" links. Never edit those parts by hand, because the next run replaces them.
+
+If it says "Nothing was changed", fix what it lists and run it again. Run it after every change to a page, not only for a new post.
 
 ## Changing a post that is already online
 

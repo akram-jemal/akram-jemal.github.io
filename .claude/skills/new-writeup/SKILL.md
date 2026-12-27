@@ -72,4 +72,6 @@ Rules for the content:
 
 Use the page frame from `.claude/rules/pages.md`, copied from the newest post. Give it the share card lines, with `og:type` set to `article`.
 
+`build.py` handles the posts in `writing/`. When the write-ups section is decided, decide with him how the script should list them too. Run `python3 build.py` after adding the page: it fills in the menu and checks the links.
+
 Then do the "Before committing" list in `.claude/CLAUDE.md`, commit locally with a short plain message, and do not push. Tell him what to look at.

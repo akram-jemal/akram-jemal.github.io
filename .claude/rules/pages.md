@@ -9,6 +9,7 @@ index.html          Home
 writing/index.html  List of posts
 certificates/index.html  Certificates
 404.html            Page not found
+build.py            Fills in the repeated parts of every page and checks the site. Run it after any change
 assets/style.css    All styling, for every page
 assets/akram.webp   Headshot, a cut-out with a see-through background
 assets/fonts/       JetBrains Mono regular and bold (.woff2) and its license, OFL.txt
@@ -24,20 +25,31 @@ CLAUDE.local.md     His private notes. Only on his own computers, never in Git
 writing/<name>/     One folder per post: index.html and its own pictures
 ```
 
-No Markdown, Jekyll, framework, build step or conversion script. Add as few files as possible.
+No Markdown, Jekyll or framework. Add as few files as possible.
+
+## The script
+
+`python3 build.py` keeps the repeated parts in sync. It needs only Python, and it edits the HTML files in place, so the site works without it. It fills in:
+
+- the shared frame on every page: icon line, stylesheet, dark mode script, skip link and menu
+- the list on the Writing page, with reading times
+- the three newest posts on the home page
+- the "Next" link at the end of each post. The newest post gets "Previous"
+
+Never edit those parts by hand, because the next run replaces them. To change the menu, edit `MENU` at the top of `build.py` and run it. It also checks links, images, post details and drafts. If it finds a mistake, it lists it and changes nothing.
 
 ## Every page
 
-Copy the frame from an existing page. It has, in order:
+Copy the lines above the icon line from an existing page, and put `<!-- frame -->` where the shared part goes. `build.py` fills it in. A finished page has, in order:
 
 1. `lang="en"`, charset, viewport, `<title>`, a description (not on the 404 page), `<link rel="icon" href="data:,">` (no favicon, on purpose) and the stylesheet.
 2. The share card lines, right after the description (not on the 404 page): the `og:` and `twitter:` meta tags. They give the page a preview card when its link is shared on X, LinkedIn, WhatsApp or Discord. Copy them from an existing page and change `og:title`, `og:description` and `og:url` (the full address, starting with `https://akram-jemal.github.io`). `og:type` is `article` for a post and `website` for the rest. Every page uses the same picture, `/assets/card.png`.
 3. The short dark mode script. The site opens light; dark only when the visitor presses the button.
 4. `<a class="skip" href="#main">Skip to content</a>`
-5. The menu: Home, Writing, Certificates, then the light and dark button (copy it whole from an existing page; it holds the moon and sun icons). The current page gets `aria-current=page`. Posts mark none.
+5. The menu: Home, Writing, Certificates, then the light and dark button, which holds the moon and sun icons. The current page gets `aria-current=page`. Posts mark none.
 6. `<main id="main" tabindex="-1">` around all the content, with one `<h1>`, then `<h2>`. Never skip a level.
 
-The menu and script are repeated in every file, so a change to either must be made in all of them.
+The menu and dark mode script are repeated in every file. Change them only in `build.py`, then run it.
 
 Addresses never show `.html`. Every page is an `index.html` inside its own folder, and links start with `/` and end with `/`: `/`, `/writing/`, `/certificates/`, `/writing/<name>/`. Shared files are `/assets/...`. A post's own pictures use just the file name.
 
@@ -49,9 +61,9 @@ No footer and no location.
 
 ## Each page
 
-**Home**, in this order: name, headshot, two bio paragraphs, links in `<p class="links">` (GitHub, LinkedIn and X as logos only; CV as a logo and the word), What I do, Research interests, Publications, Education. Education is one line, "BS in Information Technology, Zayed University, 2027". He chose that wording: no "expected".
+**Home**, in this order: name, headshot, two bio paragraphs, links in `<p class="links">` (GitHub, LinkedIn and X as logos only; CV as a logo and the word), Recent writing (the three newest posts), What I do, Research interests, Publications, Education. Education is one line, "BS in Information Technology, Zayed University, 2027". He chose that wording: no "expected".
 
-**Writing**: grouped by year. Each year is an `<h2>` (newest year first) with its own `<ul class="posts">` under it. One line per post, newest first: month and day (`<time datetime="YYYY-MM-DD">MM-DD</time>`), title, reading time. A post in a new year gets a new `<h2>` and list above the others.
+**Writing**: grouped by year. Each year is an `<h2>` (newest year first) with its own `<ul class="posts">` under it. One line per post, newest first: month and day (`<time datetime="YYYY-MM-DD">MM-DD</time>`), title, reading time. `build.py` writes this list.
 
 **Certificates**: main ones only, newest first. Each has an `<h2>` name, a grey line with issuer, month and a verify link, then the large image, which is not a link:
 
