@@ -7,7 +7,7 @@ The design language is called Prompt: one font, one accent, one mark. Everything
 | Use | Variable | Light | Dark |
 |---|---|---|---|
 | Page background | `--bg` | `#FAFAF7` | `#121514` |
-| Code boxes, photo panel | `--surface` | `#F1F0EB` | `#1B1F1D` |
+| Code boxes | `--surface` | `#F1F0EB` | `#1B1F1D` |
 | Text and titles | `--text` | `#1B1F1D` | `#E6E9E7` |
 | Dates, captions, reading times | `--grey` | `#5A625E` | `#9AA39E` |
 | Borders and rules | `--line` | `#C4C8C1` | `#3A413D` |
@@ -25,7 +25,6 @@ The design language is called Prompt: one font, one accent, one mark. Everything
 - The light and dark button is an icon at the right of the menu: a moon in light mode, a sun in dark mode. Both SVGs are in the page; `style.css` shows the right one.
 - Every `<h2>` gets a mint `>` in the left margin, from `style.css`. On phones it sits closer to the heading, so it stays clear of the screen edge. Don't type it into the page. The page title (`<h1>`) has no mark.
 - Links get the highlight color behind them on hover.
-- The headshot is a cut-out with a see-through background. It sits on the surface color inside a thin line, so it works in both modes.
 - The 404 page is the one exception: a joke and a moving picture, centered on the screen.
 - No cards, shadows, gradients, rounded boxes, animated effects or banners. No site logo. A project's logo appears only in its own post.
 - Icons appear in two places only: the light and dark button, and the row of four links on the home page. They are drawn inside the page as SVG, never loaded from a CDN. GitHub and X come from Simple Icons (CC0); LinkedIn and CV from Font Awesome Free (CC BY 4.0), so keep the credit comment above them. GitHub, LinkedIn and X are logo only, with `aria-label` and `title`; CV keeps its word.

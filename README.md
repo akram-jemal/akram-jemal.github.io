@@ -16,4 +16,4 @@ Then open `http://localhost:8000`.
 
 ## License
 
-The code is under the [MIT License](LICENSE). The writing, photo, CV, certificates, logos and other images are not covered by it. Please ask before reusing them.
+The code is under the [MIT License](LICENSE). The writing, CV, certificates, logos and other images are not covered by it. Please ask before reusing them.

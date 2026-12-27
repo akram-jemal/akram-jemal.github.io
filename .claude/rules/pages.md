@@ -11,7 +11,6 @@ certificates/index.html  Certificates
 404.html            Page not found
 build.py            Fills in the repeated parts of every page and checks the site. Run it after any change
 assets/style.css    All styling, for every page
-assets/akram.webp   Headshot, a cut-out with a see-through background
 assets/fonts/       JetBrains Mono regular and bold (.woff2) and its license, OFL.txt
 assets/sorry.webp   Moving picture on the 404 page; sorry-still.webp is the still version
 assets/card.png     Share card picture, 1200 by 630, shown when a link to the site is shared
@@ -57,11 +56,11 @@ Because of this, double-clicking an HTML file shows it without styling. Use `pre
 
 Links to other sites and to the CV open in a new tab: `target="_blank" rel="noopener"`. Links within the site stay in the same tab.
 
-No footer and no location.
+No footer, no location and no photo of him.
 
 ## Each page
 
-**Home**, in this order: name, headshot, two bio paragraphs, links in `<p class="links">` (GitHub, LinkedIn and X as logos only; CV as a logo and the word), Recent writing (the three newest posts), What I do, Research interests, Publications, Education. Education is one line, "BS in Information Technology, Zayed University, 2027". He chose that wording: no "expected".
+**Home**, in this order: name, two bio paragraphs, links in `<p class="links">` (GitHub, LinkedIn and X as logos only; CV as a logo and the word), Recent writing (the three newest posts), What I do, Research interests, Publications, Education. Education is one line, "BS in Information Technology, Zayed University, 2027". He chose that wording: no "expected".
 
 **Writing**: grouped by year. Each year is an `<h2>` (newest year first) with its own `<ul class="posts">` under it. One line per post, newest first: month and day (`<time datetime="YYYY-MM-DD">MM-DD</time>`), title, reading time. `build.py` writes this list.
 

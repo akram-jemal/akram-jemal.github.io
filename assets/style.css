@@ -59,7 +59,6 @@ code { color: var(--code) }
 .posts li { display: flex; gap: 1.5rem; align-items: baseline }
 .posts time { flex: none }
 .posts small { white-space: nowrap }
-.photo { float: right; width: 11rem; margin: .35rem 0 1rem 1.75rem; box-sizing: border-box; background: var(--surface); border: 1px solid var(--line) }
 .links { display: flex; flex-wrap: wrap; gap: 0 1.25rem }
 .links a { display: inline-flex; align-items: center; gap: .4em; min-height: 2.75rem }
 .links svg { width: 1.3em; height: 1.3em; fill: currentColor }
@@ -67,7 +66,6 @@ img[src*="certificates/"] { border: 1px solid var(--line); box-sizing: border-bo
 /* Phones. The heading mark sits closer to its heading, away from the screen edge.
    A menu with four or more tabs takes a second row, and then it scrolls away with the page. */
 @media (max-width: 30rem) {
-  .photo { width: 8rem; margin-left: 1.25rem }
   h2::before { margin-right: .2em }
   nav { flex-wrap: wrap }
   nav a { white-space: nowrap }
