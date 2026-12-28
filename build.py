@@ -93,8 +93,14 @@ def swap(path, text, pattern, new, what):
 
 def add_frame(path, text):
     here = address(path) if path.name == "index.html" else None
-    links = "\n".join(
-        f'  <a href="{url}"{" aria-current=page" if url == here else ""}>{label}</a>' for label, url in MENU)
+
+    def mark(url):
+        """The page you are on is "page". The section a page sits in, such as Writing for a post, is "true"."""
+        if url == here:
+            return " aria-current=page"
+        return " aria-current=true" if here and url != "/" and here.startswith(url) else ""
+
+    links = "\n".join(f'  <a href="{url}"{mark(url)}>{label}</a>' for label, url in MENU)
     return swap(path, text, r'<link rel="icon".*?</nav>|<!-- frame -->',
                 FRAME.replace("MENU_LINKS", links), "page frame, or <!-- frame --> line")
 

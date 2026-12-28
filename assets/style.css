@@ -23,8 +23,9 @@ a:hover { color: var(--text); background: var(--select) }
 ::selection { background: var(--select); color: var(--text) }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px }
 main:focus { outline: none }
-.skip { position: absolute; top: -5rem; z-index: 1 }
-.skip:focus { top: .5rem }
+/* Skip link: hidden until a keyboard reaches it, then it takes its own line above the menu, so it covers nothing. */
+.skip { position: absolute; top: -5rem }
+.skip:focus { position: static; display: flex; align-items: center; width: fit-content; min-height: 2.75rem; margin-left: -.875rem; padding: 0 .875rem; outline-offset: -2px }
 
 /* Menu: every item is a 44px tall block, easy to tap. Current page is bold with a mint bar. */
 nav { display: flex; align-items: stretch; gap: .25rem; margin-bottom: 1.75rem; position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--line) }

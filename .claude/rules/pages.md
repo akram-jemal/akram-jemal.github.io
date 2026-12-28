@@ -44,8 +44,8 @@ Copy the lines above the icon line from an existing page, and put `<!-- frame --
 1. `lang="en"`, charset, viewport, `<title>`, a description (not on the 404 page), `<link rel="icon" href="data:,">` (no favicon, on purpose) and the stylesheet.
 2. The share card lines, right after the description (not on the 404 page): the `og:` and `twitter:` meta tags. They give the page a preview card when its link is shared on X, LinkedIn, WhatsApp or Discord. Copy them from an existing page and change `og:title`, `og:description` and `og:url` (the full address, starting with `https://akram-jemal.github.io`). `og:type` is `article` for a post and `website` for the rest. Every page uses the same picture, `/assets/card.png`.
 3. The short dark mode script. The site opens light; dark only when the visitor presses the button.
-4. `<a class="skip" href="#main">Skip to content</a>`
-5. The menu: Home, Writing, Certificates, then the light and dark button, which holds the moon and sun icons. The current page gets `aria-current=page`. Posts mark none.
+4. `<a class="skip" href="#main">Skip to content</a>`. Hidden until a keyboard reaches it, then it takes its own line above the menu
+5. The menu: Home, Writing, Certificates, then the light and dark button, which holds the moon and sun icons. The current page gets `aria-current=page`. Posts mark Writing with `aria-current=true`, so it looks the same.
 6. `<main id="main" tabindex="-1">` around all the content, with one `<h1>`, then `<h2>`. Never skip a level.
 
 The menu and dark mode script are repeated in every file. Change them only in `build.py`, then run it.
