@@ -21,7 +21,7 @@ The design language is called Prompt: one font, one accent, one mark. Everything
 - Sizes: page title 1.6rem bold, section heading 1.15rem bold, body .9375rem with line height 1.7, dates and code .8125rem.
 - Technical words: put literal values in `<code>`: bytes (`FF D8`), file names, addresses, ports, field names, commands. Inside a `<pre>`, wrap only the bytes the text is pointing at. Plain acronyms such as DNS or TLS stay as normal text.
 - One column, 42rem wide, about 74 characters a line. Left-aligned, never justified.
-- The menu stays at the top while scrolling. Each item is a 44px tall block so it is easy to tap. The current page is bold with a mint bar. A thin line runs under the menu. On phones, four or more tabs wrap onto a second row, and the menu then scrolls away with the page. No hamburger menu.
+- The menu stays at the top while scrolling. Each item is a 44px tall block so it is easy to tap. The current page is bold with a mint bar. Inside a post, Writing gets the same look. A thin line runs under the menu. On phones, four or more tabs wrap onto a second row, and the menu then scrolls away with the page. No hamburger menu.
 - The light and dark button is an icon at the right of the menu: a moon in light mode, a sun in dark mode. Both SVGs are in the page; `style.css` shows the right one.
 - Every `<h2>` gets a mint `>` in the left margin, from `style.css`. On phones it sits closer to the heading, so it stays clear of the screen edge. Don't type it into the page. The page title (`<h1>`) has no mark.
 - Links get the highlight color behind them on hover.
