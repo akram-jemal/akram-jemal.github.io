@@ -9,7 +9,7 @@ finds a mistake, it says what is wrong and changes nothing.
 
 It needs only Python. The pages stay plain HTML, so the site works without it.
 """
-import html, re, sys
+import datetime, html, re, sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
@@ -44,23 +44,31 @@ MENU_LINKS
   <button onclick="dark()" aria-label="Switch between light and dark" title="Light / dark"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
 </nav>"""
 
+META_PARTS = {"name", "property", "content", "charset"}
+
 errors = []
 
 
 class Page(HTMLParser):
-    """Collects what the script needs from one page: meta tags, links, ids and words."""
+    """Collects what the script needs from one page: meta tags, links, ids, words and where <main> is."""
 
     def __init__(self, text):
         super().__init__()
         self.meta, self.links, self.ids, self.words, self.in_main = {}, [], [], 0, False
+        self.main_tags, self.cut_meta = [], []
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "main":
             self.in_main = True
+            self.main_tags.append("start")
         if tag == "meta":
-            self.meta[a.get("name") or a.get("property")] = a.get("content") or ""
+            what = a.get("name") or a.get("property")
+            self.meta[what] = a.get("content") or ""
+            # A " inside content="..." ends it early, and the words after it look like extra parts of the tag.
+            if set(a) - META_PARTS:
+                self.cut_meta.append(what)
         if a.get("id"):
             self.ids.append(a["id"])
         self.links += [a[k] for k in ("href", "src", "srcset") if a.get(k)]
@@ -68,6 +76,7 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "main":
             self.in_main = False
+            self.main_tags.append("end")
 
     def handle_data(self, data):
         if self.in_main:
@@ -91,6 +100,25 @@ def swap(path, text, pattern, new, what):
     return re.sub(pattern, lambda m: new, text, flags=re.S)
 
 
+def exists(file):
+    """True if the file is in the site under exactly this name. GitHub cares about capitals; a Mac does not."""
+    if not file.is_file() or ROOT not in file.parents:
+        return False
+    while file != ROOT:
+        if file.name not in {f.name for f in file.parent.iterdir()}:
+            return False
+        file = file.parent
+    return True
+
+
+def read_date(text):
+    """Turns 2026-12-24 into a date, or None if it is written differently or is not a real day."""
+    try:
+        return datetime.date.fromisoformat(text) if re.fullmatch(r"\d{4}-\d\d-\d\d", text) else None
+    except ValueError:
+        return None
+
+
 def add_frame(path, text):
     here = address(path) if path.name == "index.html" else None
 
@@ -112,19 +140,23 @@ def read_post(path, text):
     h1 = re.search(r"<h1>(.*?)</h1>", text, re.S)
     title = h1.group(1).strip() if h1 else ""
     plain = html.unescape(re.sub(r"<[^>]+>", "", title))
+    tab = re.search(r"<title>(.*?)</title>", text, re.S)
     date = page.meta.get("date", "")
+    day = read_date(date)
     if not title:
         errors.append(f"{where}: no <h1> title")
-    if not re.fullmatch(r"\d{4}-\d\d-\d\d", date):
-        errors.append(f"{where}: the date meta tag must look like 2026-12-24")
-    elif f'<time datetime="{date}">' not in text:
-        errors.append(f"{where}: the date under the title does not match the date meta tag")
+    if not day:
+        errors.append(f"{where}: the date meta tag must be a real day, written like 2026-12-24")
+    else:
+        shown = f'<time datetime="{date}">{day:%B} {day.day}, {day.year}</time>'
+        if shown not in text:
+            errors.append(f"{where}: the date under the title should be {shown}")
     if page.meta.get("draft") != "false":
         errors.append(f"{where}: still a draft. Only draft \"false\" goes on the site")
     if not page.meta.get("description"):
         errors.append(f"{where}: no description")
-    if page.meta.get("og:title") != plain or f"<title>{title}, Akram Jemal</title>" not in text:
-        errors.append(f"{where}: <title>, og:title and <h1> do not match")
+    if page.meta.get("og:title") != plain or not tab or html.unescape(tab.group(1)) != f"{plain}, Akram Jemal":
+        errors.append(f"{where}: <title>, og:title and <h1> do not match. Only <h1> can have tags such as <code>")
     if page.meta.get("og:description") != page.meta.get("description"):
         errors.append(f"{where}: og:description and description do not match")
     if page.meta.get("og:url") != SITE + address(path):
@@ -160,8 +192,12 @@ def add_onward_link(text, posts, i):
     return re.sub(r"\s*</main>", lambda m: f"\n\n{more}\n</main>", text)
 
 
-def check_links(path, text, pages):
+def check_page(path, text, pages):
     page = Page(text)
+    if page.main_tags != ["start", "end"]:
+        errors.append(f"{name(path)}: needs one <main> and one </main>. Look for a missing one or an unclosed <!--")
+    for what in page.cut_meta:
+        errors.append(f"{name(path)}: the {what} meta tag is cut short. Inside it, write \" as &quot;")
     for i in sorted({i for i in page.ids if page.ids.count(i) > 1}):
         errors.append(f"{name(path)}: the id \"{i}\" is used more than once")
     for link in page.links:
@@ -175,8 +211,8 @@ def check_links(path, text, pages):
             if target.endswith("/"):
                 file = file / "index.html"
             file = file.resolve()
-        if not file.is_file():
-            errors.append(f"{name(path)}: broken link or missing file: {link}")
+        if not exists(file):
+            errors.append(f"{name(path)}: broken link or missing file (capitals count): {link}")
         elif part and file in pages and part not in Page(pages[file]).ids:
             errors.append(f"{name(path)}: no section called #{part} for the link {link}")
 
@@ -185,6 +221,9 @@ def main():
     paths = [ROOT / "404.html"] + sorted(
         p for p in ROOT.rglob("index.html")
         if not any(d.startswith(".") or d == "Claude outputs" for d in p.relative_to(ROOT).parts))
+    for p in sorted((ROOT / "writing").rglob("*.html")):
+        if p != ROOT / "writing/index.html" and (p.name != "index.html" or p.parent.parent != ROOT / "writing"):
+            errors.append(f"{name(p)}: in the wrong place. A post must be writing/<name>/index.html")
     old = {p: p.read_text(encoding="utf-8") for p in paths}
     new = {p: add_frame(p, text) for p, text in old.items()}
 
@@ -205,15 +244,19 @@ def main():
                          start + body + end, f'"{what}" block')
 
     for path, text in new.items():
-        check_links(path, text, new)
+        check_page(path, text, new)
     if errors:
         print("Nothing was changed. Fix these first:")
         print("\n".join(f"  - {e}" for e in errors))
         return 1
 
     changed = [p for p in paths if new[p] != old[p]]
-    for path in changed:
-        path.write_text(new[path], encoding="utf-8")
+    try:
+        for path in changed:
+            path.write_text(new[path], encoding="utf-8")
+    except OSError as e:
+        print(f"Could not save every page: {e}\nSome pages may already be updated. Fix this and run it again.")
+        return 1
     print(f"All good: {len(paths)} pages, {len(posts)} posts.")
     print("Updated: " + ", ".join(map(name, changed)) if changed else "Everything was already up to date.")
     return 0
